@@ -102,7 +102,7 @@ android {
 
         create("ovpn2") {
             dimension = "ovpnimpl"
-            versionNameSuffix = "-o2"
+            // Tera: versionNameSuffix убран — app-only, в library-флаворе нет.
             buildConfigField("boolean", "openvpn3", "false")
         }
     }
