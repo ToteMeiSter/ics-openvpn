@@ -16,16 +16,11 @@
             tools:ignore="QueryAllPackagesPermission" />
 
 
-    <application
-        android:name=".core.ICSOpenVPNApplication"
-        android:allowBackup="true"
-        android:appCategory="productivity"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="@string/app"
-        android:supportsRtl="true"
-        android:theme="@style/blinkt"
-        tools:ignore="UnusedAttribute">
+    <!-- Tera: app-level атрибуты (name/icon/theme/label/allowBackup/…) убраны —
+         для library они конфликтуют с манифестом host-app Tera VPN при merge.
+         Application-класс, иконка, тема берутся из host-app. Оставлены только
+         компоненты (services/activities/provider) ics-openvpn. -->
+    <application tools:ignore="UnusedAttribute">
         <meta-data
             android:name="android.content.APP_RESTRICTIONS"
             android:resource="@xml/app_restrictions" />
