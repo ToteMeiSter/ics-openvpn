@@ -9,7 +9,9 @@ import org.gradle.api.tasks.TaskProvider
 
 plugins {
     // Tera: конвертировано в библиотеку для in-process встраивания в Tera VPN.
-    alias(libs.plugins.android.library)
+    // Без версии: AGP уже на classpath (root build.gradle.kts: android.application
+    // apply false). Указание версии здесь → конфликт «plugin already on classpath».
+    id("com.android.library")
     id("checkstyle")
 }
 
