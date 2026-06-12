@@ -8,7 +8,8 @@ import org.gradle.api.tasks.TaskProvider
  */
 
 plugins {
-    alias(libs.plugins.android.application)
+    // Tera: конвертировано в библиотеку для in-process встраивания в Tera VPN.
+    alias(libs.plugins.android.library)
     id("checkstyle")
 }
 
@@ -36,10 +37,8 @@ android {
 
     defaultConfig {
         minSdk = 21
-        targetSdk = 36
-        //targetSdkPreview = "UpsideDownCake"
-        versionCode = 219
-        versionName = "0.7.64"
+        // Tera: targetSdk/versionCode/versionName убраны — для library-модуля
+        // не применимы (AGP 9 их игнорирует/ругается).
         externalNativeBuild {
             cmake {
                 //arguments+= "-DCMAKE_VERBOSE_MAKEFILE=1"
@@ -67,36 +66,7 @@ android {
         getByName("release") {}
     }
 
-    signingConfigs {
-        create("release") {
-            // ~/.gradle/gradle.properties
-            val keystoreFile: String? by project
-            storeFile = keystoreFile?.let { file(it) }
-            val keystorePassword: String? by project
-            storePassword = keystorePassword
-            val keystoreAliasPassword: String? by project
-            keyPassword = keystoreAliasPassword
-            val keystoreAlias: String? by project
-            keyAlias = keystoreAlias
-            enableV1Signing = true
-            enableV2Signing = true
-        }
-
-        create("releaseOvpn2") {
-            // ~/.gradle/gradle.properties
-            val keystoreO2File: String? by project
-            storeFile = keystoreO2File?.let { file(it) }
-            val keystoreO2Password: String? by project
-            storePassword = keystoreO2Password
-            val keystoreO2AliasPassword: String? by project
-            keyPassword = keystoreO2AliasPassword
-            val keystoreO2Alias: String? by project
-            keyAlias = keystoreO2Alias
-            enableV1Signing = true
-            enableV2Signing = true
-        }
-
-    }
+    // Tera: signingConfigs убраны — library-модуль не подписывается (подпись на app).
 
     lint {
         enable += setOf(
@@ -135,17 +105,7 @@ android {
         }
     }
 
-    buildTypes {
-        getByName("release") {
-            if (project.hasProperty("icsopenvpnDebugSign")) {
-                logger.warn("property icsopenvpnDebugSign set, using debug signing for release")
-                signingConfig = android.signingConfigs.getByName("debug")
-            } else {
-                productFlavors["ovpn23"].signingConfig = signingConfigs.getByName("release")
-                productFlavors["ovpn2"].signingConfig = signingConfigs.getByName("releaseOvpn2")
-            }
-        }
-    }
+    // Tera: buildTypes signing убран — library не подписывается.
 
     testBuildType = obtainTestBuildType()
 
@@ -154,47 +114,12 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
     }
 
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("x86", "x86_64", "armeabi-v7a", "arm64-v8a")
-            isUniversalApk = true
-        }
-    }
+    // Tera: splits (ABI) и bundle (codeTransparency) убраны — app-only, к library
+    // не применимы. ABI-фильтр (arm64-v8a) задаётся в app-модуле Tera.
 
     packaging {
         jniLibs {
             useLegacyPackaging = true
-        }
-    }
-
-    bundle {
-        codeTransparency {
-            signing {
-                val keystoreTPFile: String? by project
-                storeFile = keystoreTPFile?.let { file(it) }
-                val keystoreTPPassword: String? by project
-                storePassword = keystoreTPPassword
-                val keystoreTPAliasPassword: String? by project
-                keyPassword = keystoreTPAliasPassword
-                val keystoreTPAlias: String? by project
-                keyAlias = keystoreTPAlias
-
-                if (keystoreTPFile?.isEmpty()
-                        ?: true
-                ) println("keystoreTPFile not set, disabling transparency signing")
-                if (keystoreTPPassword?.isEmpty()
-                        ?: true
-                ) println("keystoreTPPassword not set, disabling transparency signing")
-                if (keystoreTPAliasPassword?.isEmpty()
-                        ?: true
-                ) println("keystoreTPAliasPassword not set, disabling transparency signing")
-                if (keystoreTPAlias?.isEmpty()
-                        ?: true
-                ) println("keyAlias not set, disabling transparency signing")
-
-            }
         }
     }
 }
